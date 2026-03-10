@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production Engineering at Scale — Deep Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Barlow:wght@300;400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #050709;
+  --bg1: #090c10;
+  --bg2: #0d1117;
+  --bg3: #131920;
+  --bg4: #1a2230;
+  --border: #1e2d3d;
+  --border2: #243040;
+  --c1: #e8f4fd;
+  --c2: #a8b8c8;
+  --c3: #5a7080;
+  --c4: #2e4050;
+
+  --orange: #ff6b35;
+  --orange-dim: rgba(255,107,53,0.12);
+  --cyan: #00d9ff;
+  --cyan-dim: rgba(0,217,255,0.08);
+  --green: #39d353;
+  --green-dim: rgba(57,211,83,0.08);
+  --yellow: #ffd866;
+  --yellow-dim: rgba(255,216,102,0.08);
+  --pink: #ff79c6;
+  --pink-dim: rgba(255,121,198,0.08);
+  --blue: #6cb6ff;
+  --blue-dim: rgba(108,182,255,0.08);
+  --red: #ff4444;
+  --red-dim: rgba(255,68,68,0.1);
+
+  --radius: 4px;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Barlow', sans-serif;
+  --cond: 'Barlow Condensed', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg0);
+  color: var(--c2);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* === HEADER === */
+.site-header {
+  background: linear-gradient(180deg, #0a1520 0%, var(--bg1) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 0 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  padding: 32px 40px 0;
+  position: relative;
+  z-index: 2;
+}
+
+.header-bg-text {
+  position: absolute;
+  top: -20px;
+  right: -10px;
+  font-family: var(--cond);
+  font-size: 180px;
+  font-weight: 900;
+  color: rgba(255,107,53,0.04);
+  user-select: none;
+  z-index: 1;
+  letter-spacing: -8px;
+}
+
+.title-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--orange);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-family: var(--cond);
+  font-weight: 900;
+  font-size: 52px;
+  color: var(--c1);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+h1 span { color: var(--orange); }
+
+.header-meta {
+  text-align: right;
+  padding-bottom: 8px;
+}
+
+.meta-item {
+  font-size: 11px;
+  color: var(--c3);
+  display: block;
+}
+
+.meta-item strong { color: var(--cyan); }
+
+/* Nav strip */
+.nav-strip {
+  display: flex;
+  gap: 0;
+  padding: 0 40px;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+}
+
+.nav-strip::-webkit-scrollbar { display: none; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border: none;
+  background: none;
+  color: var(--c3);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.nav-item:hover { color: var(--c2); background: rgba(255,255,255,0.02); }
+.nav-item.active { color: var(--orange); border-bottom-color: var(--orange); }
+.nav-item .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+
+/* === MAIN LAYOUT === */
+.main {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: calc(100vh - 180px);
+}
+
+/* Sidebar */
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
+  position: sticky;
+  top: 44px;
+  height: calc(100vh - 44px);
+  overflow-y: auto;
+  background: var(--bg1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg4) transparent;
+}
+
+.sidebar-section {
+  padding: 0 0 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.sidebar-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--c4);
+  padding: 0 16px 6px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 5px 16px;
+  color: var(--c3);
+  text-decoration: none;
+  font-size: 12px;
+  transition: all 0.1s;
+  border-left: 2px solid transparent;
+}
+
+.sidebar-link:hover { color: var(--c2); background: var(--bg2); border-left-color: var(--border2); }
+.sidebar-link.active { color: var(--orange); border-left-color: var(--orange); background: var(--orange-dim); }
+
+/* === CONTENT === */
+.content {
+  padding: 32px 40px;
+  max-width: 1100px;
+}
+
+/* Topic sections */
+.topic {
+  margin-bottom: 60px;
+  display: none;
+}
+
+.topic.visible { display: block; }
+
+.topic-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topic-num {
+  font-family: var(--cond);
+  font-size: 11px;
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.topic-title {
+  font-family: var(--cond);
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--c1);
+  letter-spacing: -0.5px;
+}
+
+.topic-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-left: auto;
+}
+
+.badge-critical { color: var(--red); border-color: var(--red); background: var(--red-dim); }
+.badge-core { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-dim); }
+.badge-advanced { color: var(--pink); border-color: var(--pink); background: var(--pink-dim); }
+
+/* Concept cards */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.concept-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+}
+
+.concept-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.card-orange::before { background: var(--orange); }
+.card-cyan::before { background: var(--cyan); }
+.card-green::before { background: var(--green); }
+.card-yellow::before { background: var(--yellow); }
+.card-pink::before { background: var(--pink); }
+.card-blue::before { background: var(--blue); }
+
+.card-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--c1);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-body {
+  font-size: 12px;
+  color: var(--c3);
+  line-height: 1.6;
+}
+
+.card-stat {
+  display: inline-block;
+  font-family: var(--cond);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--orange);
+  margin-right: 4px;
+}
+
+/* Code blocks */
+.code-block {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 16px 0;
+  overflow: hidden;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--bg4);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-lang {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--c3);
+}
+
+.code-file {
+  font-size: 11px;
+  color: var(--c2);
+}
+
+.copy-code {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--c3);
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.copy-code:hover { color: var(--cyan); border-color: var(--cyan); }
+.copy-code.ok { color: var(--green); border-color: var(--green); }
+
+pre {
+  padding: 16px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--c2);
+  tab-size: 2;
+}
+
+/* Syntax */
+.kw { color: var(--pink); }
+.fn { color: var(--cyan); }
+.str { color: var(--green); }
+.num { color: var(--orange); }
+.cmt { color: var(--c3); font-style: italic; }
+.var { color: var(--c1); }
+.op { color: var(--yellow); }
+.cls { color: var(--yellow); }
+.dec { color: var(--blue); }
+.flag { color: var(--orange); }
+.cmd { color: var(--cyan); }
+.path { color: var(--green); }
+
+/* Section dividers */
+.subsection {
+  margin: 28px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.subsection-title {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--c1);
+}
+
+.subsection-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Callout boxes */
+.callout {
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin: 16px 0;
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+.callout-orange { background: var(--orange-dim); border-left: 3px solid var(--orange); color: #f0b88a; }
+.callout-cyan { background: var(--cyan-dim); border-left: 3px solid var(--cyan); color: #7ecfdf; }
+.callout-red { background: var(--red-dim); border-left: 3px solid var(--red); color: #ff8888; }
+.callout-green { background: var(--green-dim); border-left: 3px solid var(--green); color: #7dcc8a; }
+
+.callout strong { color: var(--c1); }
+
+/* Comparison table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 12px;
+}
+
+.compare-table th {
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--bg4);
+  color: var(--c1);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--border);
+}
+
+.compare-table td {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  color: var(--c3);
+  vertical-align: top;
+}
+
+.compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+.compare-table tr:hover td { background: var(--bg3); }
+
+.compare-table td:first-child { color: var(--c2); font-weight: 500; }
+
+.chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.chip-green { background: rgba(57,211,83,0.15); color: var(--green); }
+.chip-red { background: rgba(255,68,68,0.15); color: var(--red); }
+.chip-yellow { background: rgba(255,216,102,0.15); color: var(--yellow); }
+
+/* Pill list */
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.pill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--c3);
+  background: var(--bg3);
+}
+
+/* Two-col layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+/* Step list */
+.steps {
+  counter-reset: step;
+  margin: 16px 0;
+}
+
+.step {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: start;
+}
+
+.step::before {
+  content: counter(step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--orange-dim);
+  border: 1px solid var(--orange);
+  color: var(--orange);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.step-body { padding-top: 4px; }
+.step-title { font-family: var(--sans); font-weight: 600; color: var(--c1); font-size: 13px; }
+.step-desc { font-size: 12px; color: var(--c3); margin-top: 2px; }
+
+/* Search */
+.search-wrapper {
+  padding: 12px 40px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-prompt { color: var(--orange); font-size: 14px; font-weight: 600; }
+
+.search-field {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  padding: 7px 12px;
+  color: var(--c1);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-field:focus { border-color: var(--orange); }
+.search-field::placeholder { color: var(--c4); }
+
+.search-results { font-size: 11px; color: var(--c3); }
+
+mark { background: rgba(255,107,53,0.25); color: var(--orange); border-radius: 2px; }
+
+/* Inline code */
+code {
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--cyan);
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg1);
+  font-size: 11px;
+  color: var(--c4);
+}
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  h1 { font-size: 36px; }
+  .content { padding: 20px; }
+  .header-grid { padding: 20px 20px 0; }
+  .search-wrapper { padding: 12px 20px; }
+  .two-col { grid-template-columns: 1fr; }
+  .concept-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-bg-text">PROD</div>
+  <div class="header-grid">
+    <div>
+      <div class="title-eyebrow">// Production Engineering Reference</div>
+      <h1>Systems at <span>Scale</span></h1>
+      <p style="color:var(--c3);font-size:12px;margin-top:10px;font-family:var(--sans)">Deep concepts & code examples for operating at Meta / Google / Amazon scale</p>
+    </div>
+    <div class="header-meta">
+      <span class="meta-item">Concepts: <strong>9 domains</strong></span>
+      <span class="meta-item">Code examples: <strong>40+</strong></span>
+      <span class="meta-item">Scale: <strong>billions of requests/day</strong></span>
+    </div>
+  </div>
+  <nav class="nav-strip" id="navStrip">
+    <button class="nav-item active" data-topic="all"><span class="dot"></span>All Topics</button>
+    <button class="nav-item" data-topic="observability"><span class="dot"></span>Observability</button>
+    <button class="nav-item" data-topic="reliability"><span class="dot"></span>Reliability & SLOs</button>
+    <button class="nav-item" data-topic="perf"><span class="dot"></span>Performance</button>
+    <button class="nav-item" data-topic="k8s"><span class="dot"></span>Kubernetes at Scale</button>
+    <button class="nav-item" data-topic="networking"><span class="dot"></span>Networking</button>
+    <button class="nav-item" data-topic="chaos"><span class="dot"></span>Chaos Engineering</button>
+    <button class="nav-item" data-topic="capacity"><span class="dot"></span>Capacity Planning</button>
+    <button class="nav-item" data-topic="incident"><span class="dot"></span>Incident Response</button>
+    <button class="nav-item" data-topic="automation"><span class="dot"></span>Automation</button>
+  </nav>
+</header>
+
+<div class="search-wrapper">
+  <span class="search-prompt">&gt;</span>
+  <input class="search-field" id="searchField" placeholder="Search concepts, commands, code..." autocomplete="off" spellcheck="false">
+  <span class="search-results" id="searchResults"></span>
+</div>
+
+<div class="main">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Observability</div>
+      <a class="sidebar-link" href="#obs-metrics">Metrics Architecture</a>
+      <a class="sidebar-link" href="#obs-tracing">Distributed Tracing</a>
+      <a class="sidebar-link" href="#obs-logging">Structured Logging</a>
+      <a class="sidebar-link" href="#obs-alerting">Alerting Strategy</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Reliability</div>
+      <a class="sidebar-link" href="#rel-slos">SLOs / SLIs / Error Budgets</a>
+      <a class="sidebar-link" href="#rel-circuit">Circuit Breakers</a>
+      <a class="sidebar-link" href="#rel-graceful">Graceful Degradation</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Performance</div>
+      <a class="sidebar-link" href="#perf-profiling">CPU Profiling</a>
+      <a class="sidebar-link" href="#perf-memory">Memory & GC</a>
+      <a class="sidebar-link" href="#perf-linux">Linux Tuning</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Kubernetes</div>
+      <a class="sidebar-link" href="#k8s-hpa">Autoscaling</a>
+      <a class="sidebar-link" href="#k8s-admission">Admission Control</a>
+      <a class="sidebar-link" href="#k8s-network">Network Policy</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Incident Response</div>
+      <a class="sidebar-link" href="#inc-runbook">Automated Runbooks</a>
+      <a class="sidebar-link" href="#inc-postmortem">Postmortem Culture</a>
+    </div>
+  </aside>
+
+  <div class="content" id="mainContent">
+
+    <!-- ===================== OBSERVABILITY ===================== -->
+    <section class="topic visible" data-topic="observability" id="observability">
+      <div class="topic-header">
+        <span class="topic-num">01</span>
+        <span class="topic-title">Observability</span>
+        <span class="topic-badge badge-critical">Critical at Scale</span>
+      </div>
+
+      <div class="concept-grid">
+        <div class="concept-card card-orange">
+          <div class="card-title">📊 The 3 Pillars</div>
+          <div class="card-body">
+            <strong style="color:var(--orange)">Metrics</strong> — Aggregated numbers over time (counters, gauges, histograms).<br>
+            <strong style="color:var(--cyan)">Traces</strong> — End-to-end request flows across microservices.<br>
+            <strong style="color:var(--green)">Logs</strong> — Structured event records for debugging.<br><br>
+            At Meta scale: ~<span class="card-stat">10M</span> metrics/s ingested by internal Scuba/ODS systems.
+          </div>
+        </div>
+        <div class="concept-card card-cyan">
+          <div class="card-title">🎯 RED Method</div>
+          <div class="card-body">
+            <strong style="color:var(--orange)">R</strong>ate — requests per second<br>
+            <strong style="color:var(--red)">E</strong>rrors — error rate (% of failed requests)<br>
+            <strong style="color:var(--cyan)">D</strong>uration — latency distribution (p50, p95, p99)<br><br>
+            Monitor these for every service endpoint. If any RED metric degrades, you have a problem.
+          </div>
+        </div>
+        <div class="concept-card card-green">
+          <div class="card-title">🔍 USE Method (Resources)</div>
+          <div class="card-body">
+            <strong style="color:var(--orange)">U</strong>tilization — % busy time<br>
+            <strong style="color:var(--yellow)">S</strong>aturation — queue length / wait time<br>
+            <strong style="color:var(--red)">E</strong>rrors — error events count<br><br>
+            Apply to every hardware/OS resource: CPU, memory, disk, network interfaces.
+          </div>
+        </div>
+      </div>
+
+      <div id="obs-metrics">
+        <div class="subsection"><span class="subsection-title">Prometheus — Production Metrics Architecture</span><div class="subsection-line"></div></div>
+        <div class="callout callout-cyan">
+          <span class="callout-icon">💡</span>
+          <div><strong>Meta uses internal tools (ODS/Scuba/Perfpipe)</strong> but the concepts map directly to Prometheus + Thanos/Cortex for multi-datacenter metrics. Key: always use <strong>histograms over summaries</strong> for latency — histograms are aggregatable across replicas, summaries are not.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">app/metrics.py — Service instrumentation</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">from</span> prometheus_client <span class="kw">import</span> (
+    Counter, Histogram, Gauge, Summary, start_http_server
+)
+<span class="kw">import</span> time, functools
+
+<span class="cmt"># --- Counters: monotonically increasing ---</span>
+<span class="var">REQUEST_COUNT</span> = <span class="fn">Counter</span>(
+    <span class="str">'http_requests_total'</span>,
+    <span class="str">'Total HTTP requests'</span>,
+    [<span class="str">'method'</span>, <span class="str">'endpoint'</span>, <span class="str">'status_code'</span>]
+)
+
+<span class="cmt"># --- Histograms: latency with configurable buckets ---</span>
+<span class="cmt"># SLO-aligned buckets: 10ms, 50ms, 100ms, 500ms, 1s, 5s</span>
+<span class="var">REQUEST_LATENCY</span> = <span class="fn">Histogram</span>(
+    <span class="str">'http_request_duration_seconds'</span>,
+    <span class="str">'Request latency in seconds'</span>,
+    [<span class="str">'method'</span>, <span class="str">'endpoint'</span>],
+    buckets=[.<span class="num">01</span>, .<span class="num">05</span>, .<span class="num">1</span>, .<span class="num">5</span>, <span class="num">1</span>, <span class="num">5</span>]
+)
+
+<span class="cmt"># --- Gauges: current state ---</span>
+<span class="var">ACTIVE_CONNECTIONS</span> = <span class="fn">Gauge</span>(
+    <span class="str">'active_db_connections'</span>,
+    <span class="str">'Current active DB connections'</span>
+)
+
+<span class="cmt"># --- Decorator pattern for clean instrumentation ---</span>
+<span class="kw">def</span> <span class="fn">track_request</span>(endpoint: <span class="cls">str</span>):
+    <span class="kw">def</span> <span class="fn">decorator</span>(func):
+        <span class="dec">@functools.wraps</span>(func)
+        <span class="kw">async def</span> <span class="fn">wrapper</span>(*args, **kwargs):
+            start = <span class="fn">time.monotonic</span>()
+            status = <span class="str">'200'</span>
+            <span class="kw">try</span>:
+                result = <span class="kw">await</span> <span class="fn">func</span>(*args, **kwargs)
+                <span class="kw">return</span> result
+            <span class="kw">except</span> <span class="cls">Exception</span> <span class="kw">as</span> e:
+                status = <span class="str">'500'</span>
+                <span class="kw">raise</span>
+            <span class="kw">finally</span>:
+                duration = <span class="fn">time.monotonic</span>() - start
+                <span class="var">REQUEST_LATENCY</span>.<span class="fn">labels</span>(
+                    method=<span class="str">'GET'</span>, endpoint=endpoint
+                ).<span class="fn">observe</span>(duration)
+                <span class="var">REQUEST_COUNT</span>.<span class="fn">labels</span>(
+                    method=<span class="str">'GET'</span>,
+                    endpoint=endpoint,
+                    status_code=status
+                ).<span class="fn">inc</span>()
+        <span class="kw">return</span> wrapper
+    <span class="kw">return</span> decorator
+
+<span class="cmt"># Usage</span>
+<span class="dec">@track_request</span>(<span class="str">'/api/feed'</span>)
+<span class="kw">async def</span> <span class="fn">get_feed</span>(user_id: <span class="cls">int</span>):
+    ...
+
+<span class="cmt"># PromQL: Error rate over 5 min window</span>
+<span class="cmt"># sum(rate(http_requests_total{status_code=~"5.."}[5m]))</span>
+<span class="cmt">#   / sum(rate(http_requests_total[5m]))</span></pre>
+        </div>
+      </div>
+
+      <div id="obs-tracing">
+        <div class="subsection"><span class="subsection-title">Distributed Tracing with OpenTelemetry</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">tracing/setup.py — OTel auto-instrumentation + custom spans</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">from</span> opentelemetry <span class="kw">import</span> trace
+<span class="kw">from</span> opentelemetry.sdk.trace <span class="kw">import</span> TracerProvider
+<span class="kw">from</span> opentelemetry.sdk.trace.export <span class="kw">import</span> BatchSpanProcessor
+<span class="kw">from</span> opentelemetry.exporter.otlp.proto.grpc.trace_exporter <span class="kw">import</span> OTLPSpanExporter
+<span class="kw">from</span> opentelemetry.instrumentation.fastapi <span class="kw">import</span> FastAPIInstrumentor
+<span class="kw">from</span> opentelemetry.instrumentation.redis <span class="kw">import</span> RedisInstrumentor
+<span class="kw">from</span> opentelemetry.instrumentation.sqlalchemy <span class="kw">import</span> SQLAlchemyInstrumentor
+<span class="kw">import</span> contextlib
+
+<span class="kw">def</span> <span class="fn">setup_tracing</span>(service_name: <span class="cls">str</span>, otlp_endpoint: <span class="cls">str</span>):
+    provider = <span class="cls">TracerProvider</span>()
+    exporter = <span class="cls">OTLPSpanExporter</span>(endpoint=otlp_endpoint)
+    provider.<span class="fn">add_span_processor</span>(<span class="cls">BatchSpanProcessor</span>(exporter))
+    trace.<span class="fn">set_tracer_provider</span>(provider)
+
+    <span class="cmt"># Auto-instrument popular libraries</span>
+    <span class="cls">FastAPIInstrumentor</span>().<span class="fn">instrument</span>()
+    <span class="cls">RedisInstrumentor</span>().<span class="fn">instrument</span>()
+    <span class="cls">SQLAlchemyInstrumentor</span>().<span class="fn">instrument</span>()
+
+    <span class="kw">return</span> trace.<span class="fn">get_tracer</span>(service_name)
+
+tracer = <span class="fn">setup_tracing</span>(<span class="str">'feed-service'</span>, <span class="str">'http://otel-collector:4317'</span>)
+
+<span class="cmt"># Custom span with attributes + events</span>
+<span class="kw">async def</span> <span class="fn">rank_feed_posts</span>(user_id: <span class="cls">int</span>, candidates: <span class="cls">list</span>) -> <span class="cls">list</span>:
+    <span class="kw">with</span> tracer.<span class="fn">start_as_current_span</span>(<span class="str">'rank_feed_posts'</span>) <span class="kw">as</span> span:
+        span.<span class="fn">set_attributes</span>({
+            <span class="str">'user.id'</span>: user_id,
+            <span class="str">'feed.candidate_count'</span>: <span class="fn">len</span>(candidates),
+        })
+
+        <span class="kw">with</span> tracer.<span class="fn">start_as_current_span</span>(<span class="str">'load_user_signals'</span>):
+            signals = <span class="kw">await</span> <span class="fn">get_user_signals</span>(user_id)
+
+        span.<span class="fn">add_event</span>(<span class="str">'signals_loaded'</span>, {<span class="str">'count'</span>: <span class="fn">len</span>(signals)})
+
+        <span class="kw">with</span> tracer.<span class="fn">start_as_current_span</span>(<span class="str">'ml_ranking'</span>):
+            ranked = <span class="kw">await</span> <span class="fn">ml_rank</span>(candidates, signals)
+
+        span.<span class="fn">set_attribute</span>(<span class="str">'feed.ranked_count'</span>, <span class="fn">len</span>(ranked))
+        <span class="kw">return</span> ranked</pre>
+        </div>
+      </div>
+
+      <div id="obs-alerting">
+        <div class="subsection"><span class="subsection-title">Alerting Strategy — Symptom vs Cause</span><div class="subsection-line"></div></div>
+        <div class="callout callout-red">
+          <span class="callout-icon">🚨</span>
+          <div><strong>Alert on symptoms, not causes.</strong> A high CPU alert doesn't directly affect users. A high latency or error rate alert does. At Google/Meta, the primary on-call alerts are SLO burn-rate alerts — everything else is informational.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">YAML</span>
+            <span class="code-file">alerts/slo-burn-rate.yaml — Multi-window burn rate alerts</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt"># Multi-window, multi-burn-rate alerting (Google SRE Book technique)</span>
+<span class="cmt"># Burns 5% of monthly error budget in 1h → CRITICAL</span>
+<span class="cmt"># Burns 2% of monthly error budget in 6h → WARNING</span>
+
+<span class="kw">groups</span>:
+  - <span class="kw">name</span>: slo.feed-service
+    <span class="kw">rules</span>:
+      - <span class="kw">alert</span>: FeedServiceHighBurnRate
+        <span class="kw">expr</span>: |
+          (
+            <span class="fn">error_rate</span>(<span class="str">"feed-service"</span>)[<span class="num">1h</span>] > (<span class="num">14.4</span> * <span class="num">0.001</span>)
+            AND
+            <span class="fn">error_rate</span>(<span class="str">"feed-service"</span>)[<span class="num">5m</span>] > (<span class="num">14.4</span> * <span class="num">0.001</span>)
+          )
+        <span class="kw">for</span>: <span class="num">2m</span>
+        <span class="kw">labels</span>:
+          <span class="kw">severity</span>: critical
+          <span class="kw">team</span>: feed-eng
+        <span class="kw">annotations</span>:
+          <span class="kw">summary</span>: <span class="str">"CRITICAL: Feed service burning error budget 14.4x fast"</span>
+          <span class="kw">runbook</span>: <span class="str">"https://wiki/runbooks/feed-high-error-rate"</span>
+          <span class="kw">dashboard</span>: <span class="str">"https://grafana/d/feed-slo"</span>
+
+      - <span class="kw">alert</span>: FeedServiceSlowBurnRate
+        <span class="kw">expr</span>: |
+          <span class="fn">error_rate</span>(<span class="str">"feed-service"</span>)[<span class="num">6h</span>] > (<span class="num">6</span> * <span class="num">0.001</span>)
+          AND
+          <span class="fn">error_rate</span>(<span class="str">"feed-service"</span>)[<span class="num">30m</span>] > (<span class="num">6</span> * <span class="num">0.001</span>)
+        <span class="kw">for</span>: <span class="num">15m</span>
+        <span class="kw">labels</span>:
+          <span class="kw">severity</span>: warning</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RELIABILITY ===================== -->
+    <section class="topic visible" data-topic="reliability" id="reliability">
+      <div class="topic-header">
+        <span class="topic-num">02</span>
+        <span class="topic-title">Reliability & SLOs</span>
+        <span class="topic-badge badge-critical">Foundation</span>
+      </div>
+
+      <div id="rel-slos">
+        <div class="subsection"><span class="subsection-title">SLI / SLO / SLA / Error Budget</span><div class="subsection-line"></div></div>
+
+        <table class="compare-table">
+          <tr><th>Term</th><th>Definition</th><th>Example</th><th>Owner</th></tr>
+          <tr><td>SLI</td><td>Metric measuring service behavior</td><td>% successful requests</td><td>Engineering</td></tr>
+          <tr><td>SLO</td><td>Target for SLI over a window</td><td>99.9% success over 30 days</td><td>Engineering + PM</td></tr>
+          <tr><td>SLA</td><td>Legal contract tied to SLO</td><td>99.5% or credits issued</td><td>Business + Legal</td></tr>
+          <tr><td>Error Budget</td><td>Remaining allowance before SLO breach</td><td>0.1% = 43.8 min/month</td><td>On-call team</td></tr>
+        </table>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">slo/error_budget.py — Error budget calculator + policy enforcement</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">from</span> datetime <span class="kw">import</span> timedelta
+<span class="kw">import</span> prometheus_api_client <span class="kw">as</span> prom
+
+<span class="dec">@dataclass</span>
+<span class="kw">class</span> <span class="cls">SLO</span>:
+    service: <span class="cls">str</span>
+    target: <span class="cls">float</span>       <span class="cmt"># 0.999 = 99.9%</span>
+    window_days: <span class="cls">int</span>   <span class="cmt"># 30 for monthly</span>
+
+    <span class="dec">@property</span>
+    <span class="kw">def</span> <span class="fn">budget_minutes</span>(self) -> <span class="cls">float</span>:
+        total_minutes = self.window_days * <span class="num">24</span> * <span class="num">60</span>
+        <span class="kw">return</span> total_minutes * (<span class="num">1</span> - self.target)
+
+    <span class="kw">def</span> <span class="fn">remaining_budget</span>(self, current_error_rate: <span class="cls">float</span>) -> <span class="cls">dict</span>:
+        consumed = current_error_rate * self.window_days * <span class="num">24</span> * <span class="num">60</span>
+        remaining = self.budget_minutes - consumed
+        pct = (remaining / self.budget_minutes) * <span class="num">100</span>
+        <span class="kw">return</span> {
+            <span class="str">'budget_minutes'</span>: self.budget_minutes,
+            <span class="str">'consumed_minutes'</span>: consumed,
+            <span class="str">'remaining_minutes'</span>: <span class="fn">max</span>(<span class="num">0</span>, remaining),
+            <span class="str">'remaining_pct'</span>: <span class="fn">max</span>(<span class="num">0</span>, pct),
+            <span class="str">'policy'</span>: self.<span class="fn">_deployment_policy</span>(pct)
+        }
+
+    <span class="kw">def</span> <span class="fn">_deployment_policy</span>(self, remaining_pct: <span class="cls">float</span>) -> <span class="cls">str</span>:
+        <span class="cmt"># Meta/Google pattern: throttle deployments when budget low</span>
+        <span class="kw">if</span> remaining_pct > <span class="num">50</span>: <span class="kw">return</span> <span class="str">"DEPLOY_FREELY"</span>
+        <span class="kw">if</span> remaining_pct > <span class="num">25</span>: <span class="kw">return</span> <span class="str">"DEPLOY_WITH_REVIEW"</span>
+        <span class="kw">if</span> remaining_pct > <span class="num">10</span>: <span class="kw">return</span> <span class="str">"FREEZE_RISKY_CHANGES"</span>
+        <span class="kw">return</span> <span class="str">"FULL_FREEZE_EXCEPT_HOTFIXES"</span>
+
+<span class="cmt"># Usage</span>
+slo = <span class="cls">SLO</span>(service=<span class="str">"feed-api"</span>, target=<span class="num">0.999</span>, window_days=<span class="num">30</span>)
+budget = slo.<span class="fn">remaining_budget</span>(current_error_rate=<span class="num">0.0008</span>)
+<span class="cmt"># {'remaining_pct': 28.0, 'policy': 'DEPLOY_WITH_REVIEW'}</span></pre>
+        </div>
+      </div>
+
+      <div id="rel-circuit">
+        <div class="subsection"><span class="subsection-title">Circuit Breaker Pattern</span><div class="subsection-line"></div></div>
+        <div class="callout callout-orange">
+          <span class="callout-icon">⚡</span>
+          <div><strong>Why Meta/Google use circuit breakers:</strong> In a service mesh with thousands of microservices, a single slow dependency can cascade into a site-wide outage. Circuit breakers prevent retry storms and allow fast-fail responses during partial outages.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">reliability/circuit_breaker.py — Thread-safe circuit breaker</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">import</span> time, threading
+<span class="kw">from</span> enum <span class="kw">import</span> Enum
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> Callable, Any
+
+<span class="kw">class</span> <span class="cls">State</span>(<span class="cls">Enum</span>):
+    CLOSED   = <span class="str">"closed"</span>    <span class="cmt"># Normal: requests pass through</span>
+    OPEN     = <span class="str">"open"</span>      <span class="cmt"># Failing: fast-fail all requests</span>
+    HALF_OPEN = <span class="str">"half_open"</span> <span class="cmt"># Recovery: probe with single request</span>
+
+<span class="dec">@dataclass</span>
+<span class="kw">class</span> <span class="cls">CircuitBreaker</span>:
+    failure_threshold: <span class="cls">int</span>   = <span class="num">5</span>     <span class="cmt"># Open after N failures</span>
+    recovery_timeout: <span class="cls">float</span> = <span class="num">30.0</span>  <span class="cmt"># Seconds before HALF_OPEN</span>
+    half_open_max:   <span class="cls">int</span>   = <span class="num">1</span>     <span class="cmt"># Max probes in HALF_OPEN</span>
+
+    _state: <span class="cls">State</span>      = field(default=<span class="cls">State</span>.CLOSED, init=<span class="kw">False</span>)
+    _failures: <span class="cls">int</span>     = field(default=<span class="num">0</span>, init=<span class="kw">False</span>)
+    _opened_at: <span class="cls">float</span>  = field(default=<span class="num">0</span>, init=<span class="kw">False</span>)
+    _lock: <span class="cls">threading.Lock</span> = field(default_factory=threading.Lock, init=<span class="kw">False</span>)
+
+    <span class="kw">def</span> <span class="fn">call</span>(self, func: <span class="cls">Callable</span>, *args, fallback=<span class="kw">None</span>, **kwargs) -> <span class="cls">Any</span>:
+        <span class="kw">with</span> self._lock:
+            state = self.<span class="fn">_get_state</span>()
+
+        <span class="kw">if</span> state == <span class="cls">State</span>.OPEN:
+            <span class="kw">if</span> fallback <span class="kw">is not None</span>:
+                <span class="kw">return</span> <span class="fn">fallback</span>()
+            <span class="kw">raise</span> <span class="cls">RuntimeError</span>(<span class="str">"Circuit breaker OPEN"</span>)
+
+        <span class="kw">try</span>:
+            result = <span class="fn">func</span>(*args, **kwargs)
+            self.<span class="fn">_on_success</span>()
+            <span class="kw">return</span> result
+        <span class="kw">except</span> <span class="cls">Exception</span> <span class="kw">as</span> e:
+            self.<span class="fn">_on_failure</span>()
+            <span class="kw">if</span> fallback <span class="kw">is not None</span>:
+                <span class="kw">return</span> <span class="fn">fallback</span>()
+            <span class="kw">raise</span>
+
+    <span class="kw">def</span> <span class="fn">_get_state</span>(self) -> <span class="cls">State</span>:
+        <span class="kw">if</span> (self._state == <span class="cls">State</span>.OPEN
+                <span class="kw">and</span> time.<span class="fn">monotonic</span>() - self._opened_at > self.recovery_timeout):
+            self._state = <span class="cls">State</span>.HALF_OPEN
+        <span class="kw">return</span> self._state
+
+    <span class="kw">def</span> <span class="fn">_on_success</span>(self):
+        <span class="kw">with</span> self._lock:
+            self._failures = <span class="num">0</span>
+            self._state = <span class="cls">State</span>.CLOSED
+
+    <span class="kw">def</span> <span class="fn">_on_failure</span>(self):
+        <span class="kw">with</span> self._lock:
+            self._failures += <span class="num">1</span>
+            <span class="kw">if</span> self._failures >= self.failure_threshold:
+                self._state = <span class="cls">State</span>.OPEN
+                self._opened_at = time.<span class="fn">monotonic</span>()
+
+<span class="cmt"># Usage with fallback to cache</span>
+breaker = <span class="cls">CircuitBreaker</span>(failure_threshold=<span class="num">5</span>, recovery_timeout=<span class="num">30</span>)
+
+<span class="kw">def</span> <span class="fn">get_recommendations</span>(user_id):
+    <span class="kw">return</span> breaker.<span class="fn">call</span>(
+        ml_service.<span class="fn">rank</span>, user_id,
+        fallback=<span class="kw">lambda</span>: cache.<span class="fn">get_stale</span>(user_id)
+    )</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PERFORMANCE ===================== -->
+    <section class="topic visible" data-topic="perf" id="perf">
+      <div class="topic-header">
+        <span class="topic-num">03</span>
+        <span class="topic-title">Performance Engineering</span>
+        <span class="topic-badge badge-advanced">FAANG Level</span>
+      </div>
+
+      <div id="perf-profiling">
+        <div class="subsection"><span class="subsection-title">CPU Profiling & Flamegraphs</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Bash</span>
+            <span class="code-file">scripts/gen_flamegraph.sh — perf → SVG flamegraph pipeline</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt">#!/bin/bash</span>
+<span class="cmt"># Generate CPU flamegraph for a running process</span>
+<span class="cmt"># Requires: perf, FlameGraph (https://github.com/brendangregg/FlameGraph)</span>
+
+<span class="var">PID</span>=<span class="str">"$1"</span>
+<span class="var">DURATION</span>=<span class="str">"${2:-30}"</span>
+<span class="var">OUTPUT</span>=<span class="str">"flamegraph_$(date +%s).svg"</span>
+<span class="var">FG_DIR</span>=<span class="str">"/opt/FlameGraph"</span>
+
+<span class="fn">echo</span> <span class="str">"Sampling PID $PID for ${DURATION}s..."</span>
+
+<span class="cmt"># 99Hz sampling — high enough without dominating CPU</span>
+<span class="cmd">perf</span> record <span class="flag">-F</span> 99 <span class="flag">-p</span> <span class="str">"$PID"</span> <span class="flag">-g</span> <span class="flag">--</span> sleep <span class="str">"$DURATION"</span>
+
+<span class="cmt"># Fold stacks → count identical paths</span>
+<span class="cmd">perf</span> script <span class="flag">-i</span> perf.data <span class="flag">--no-inline</span> | \
+  <span class="str">"$FG_DIR"</span>/stackcollapse-perf.pl <span class="flag">--all</span> | \
+  <span class="str">"$FG_DIR"</span>/flamegraph.pl \
+    <span class="flag">--title</span> <span class="str">"CPU Flamegraph — PID $PID"</span> \
+    <span class="flag">--colors</span> hot \
+    <span class="flag">--width</span> 1600 > <span class="str">"$OUTPUT"</span>
+
+<span class="fn">echo</span> <span class="str">"Generated: $OUTPUT"</span>
+<span class="fn">xdg-open</span> <span class="str">"$OUTPUT"</span> &amp;
+
+<span class="cmt"># eBPF alternative (no kernel symbols needed, lower overhead)</span>
+<span class="cmt"># profile-bpfcc -F 99 -f $DURATION > stacks.txt</span>
+<span class="cmt"># flamegraph.pl stacks.txt > flamegraph.svg</span></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">profiling/continuous_profiler.py — Always-on low-overhead profiling</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">import</span> cProfile, pstats, io, threading, time, functools
+<span class="kw">from</span> typing <span class="kw">import</span> Optional
+
+<span class="kw">class</span> <span class="cls">ContinuousProfiler</span>:
+    <span class="str">"""
+    Samples the process for 10 seconds every 5 minutes.
+    Meta uses Strobelight internally for similar always-on profiling.
+    """</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, sample_duration=<span class="num">10</span>, interval=<span class="num">300</span>):
+        self.sample_duration = sample_duration
+        self.interval = interval
+        self._thread: Optional[threading.Thread] = <span class="kw">None</span>
+        self._running = <span class="kw">False</span>
+
+    <span class="kw">def</span> <span class="fn">start</span>(self):
+        self._running = <span class="kw">True</span>
+        self._thread = threading.<span class="cls">Thread</span>(
+            target=self.<span class="fn">_loop</span>, daemon=<span class="kw">True</span>
+        )
+        self._thread.<span class="fn">start</span>()
+
+    <span class="kw">def</span> <span class="fn">_loop</span>(self):
+        <span class="kw">while</span> self._running:
+            time.<span class="fn">sleep</span>(self.interval)
+            self.<span class="fn">_sample_once</span>()
+
+    <span class="kw">def</span> <span class="fn">_sample_once</span>(self):
+        profiler = cProfile.<span class="cls">Profile</span>()
+        profiler.<span class="fn">enable</span>()
+        time.<span class="fn">sleep</span>(self.sample_duration)
+        profiler.<span class="fn">disable</span>()
+
+        stream = io.<span class="cls">StringIO</span>()
+        stats = pstats.<span class="cls">Stats</span>(profiler, stream=stream)
+        stats.<span class="fn">sort_stats</span>(<span class="str">'cumulative'</span>)
+        stats.<span class="fn">print_stats</span>(<span class="num">20</span>)  <span class="cmt"># Top 20 functions</span>
+
+        <span class="cmt"># Ship to your profiling backend (Pyroscope, Datadog, etc)</span>
+        <span class="fn">emit_profile</span>(stream.<span class="fn">getvalue</span>())
+
+<span class="cmt"># Line profiler for hot paths</span>
+<span class="kw">try</span>:
+    <span class="kw">from</span> line_profiler <span class="kw">import</span> LineProfiler
+    <span class="kw">def</span> <span class="fn">profile_lines</span>(func):
+        profiler = <span class="cls">LineProfiler</span>()
+        <span class="kw">return</span> profiler(func)
+<span class="kw">except</span> <span class="cls">ImportError</span>:
+    <span class="fn">profile_lines</span> = <span class="kw">lambda</span> f: f  <span class="cmt"># no-op in prod</span></pre>
+        </div>
+      </div>
+
+      <div id="perf-linux">
+        <div class="subsection"><span class="subsection-title">Linux Kernel Tuning for High-Throughput Services</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Bash</span>
+            <span class="code-file">/etc/sysctl.d/99-prod-tuning.conf — kernel params for web services</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt"># ── NETWORK ────────────────────────────────────────────────────</span>
+
+<span class="cmt"># Increase socket buffers for high-throughput (default 212992)</span>
+<span class="var">net.core.rmem_max</span> = <span class="num">134217728</span>       <span class="cmt"># 128MB recv buffer</span>
+<span class="var">net.core.wmem_max</span> = <span class="num">134217728</span>       <span class="cmt"># 128MB send buffer</span>
+<span class="var">net.ipv4.tcp_rmem</span> = <span class="num">4096 87380 134217728</span>
+<span class="var">net.ipv4.tcp_wmem</span> = <span class="num">4096 65536 134217728</span>
+
+<span class="cmt"># Increase listen backlog (default 128 — way too low)</span>
+<span class="var">net.core.somaxconn</span> = <span class="num">65535</span>
+<span class="var">net.ipv4.tcp_max_syn_backlog</span> = <span class="num">65535</span>
+
+<span class="cmt"># Reuse TIME_WAIT sockets (safe for client-side)</span>
+<span class="var">net.ipv4.tcp_tw_reuse</span> = <span class="num">1</span>
+
+<span class="cmt"># Expand ephemeral port range (default 32768-60999)</span>
+<span class="var">net.ipv4.ip_local_port_range</span> = <span class="num">1024 65535</span>
+
+<span class="cmt"># Reduce FIN timeout (default 60s)</span>
+<span class="var">net.ipv4.tcp_fin_timeout</span> = <span class="num">15</span>
+
+<span class="cmt"># TCP Fast Open (client + server)</span>
+<span class="var">net.ipv4.tcp_fastopen</span> = <span class="num">3</span>
+
+<span class="cmt"># ── MEMORY ─────────────────────────────────────────────────────</span>
+
+<span class="cmt"># Reduce swappiness on dedicated app servers</span>
+<span class="var">vm.swappiness</span> = <span class="num">10</span>
+
+<span class="cmt"># Dirty page writeout tuning</span>
+<span class="var">vm.dirty_ratio</span> = <span class="num">15</span>
+<span class="var">vm.dirty_background_ratio</span> = <span class="num">5</span>
+
+<span class="cmt"># ── FILES / PROCESSES ──────────────────────────────────────────</span>
+
+<span class="cmt"># Max open file descriptors (also set in /etc/security/limits.conf)</span>
+<span class="var">fs.file-max</span> = <span class="num">2097152</span>
+<span class="var">fs.nr_open</span>  = <span class="num">2097152</span>
+
+<span class="cmt"># Apply: sysctl -p /etc/sysctl.d/99-prod-tuning.conf</span></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Bash</span>
+            <span class="code-file">scripts/cpu_affinity.sh — NUMA-aware process pinning</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt">#!/bin/bash</span>
+<span class="cmt"># Pin high-traffic processes to NUMA-local cores</span>
+<span class="cmt"># Critical for latency-sensitive services (trading, ad serving)</span>
+
+<span class="cmt"># View NUMA topology</span>
+<span class="cmd">numactl</span> <span class="flag">--hardware</span>
+
+<span class="cmt"># Run process on NUMA node 0, using only its local memory</span>
+<span class="cmd">numactl</span> <span class="flag">--cpunodebind=0</span> <span class="flag">--membind=0</span> <span class="path">./my_service</span>
+
+<span class="cmt"># Pin to specific CPU cores (e.g., isolate cores 2-5 for latency)</span>
+<span class="cmt"># Add isolcpus=2,3,4,5 to GRUB_CMDLINE_LINUX in /etc/default/grub</span>
+<span class="cmd">taskset</span> <span class="flag">-pc</span> 2,3,4,5 <span class="var">$SERVICE_PID</span>
+
+<span class="cmt"># Set IRQ affinity away from app cores</span>
+<span class="kw">for</span> irq <span class="kw">in</span> <span class="var">$(</span><span class="cmd">cat</span> /proc/interrupts | <span class="cmd">grep</span> eth0 | <span class="cmd">awk</span> <span class="str">'{print $1}'</span> | <span class="cmd">tr</span> -d <span class="str">':'</span><span class="var">)</span>; <span class="kw">do</span>
+  <span class="fn">echo</span> 1 > /proc/irq/<span class="var">$irq</span>/smp_affinity  <span class="cmt"># pin IRQs to CPU 0</span>
+<span class="kw">done</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== KUBERNETES ===================== -->
+    <section class="topic visible" data-topic="k8s" id="k8s">
+      <div class="topic-header">
+        <span class="topic-num">04</span>
+        <span class="topic-title">Kubernetes at Scale</span>
+        <span class="topic-badge badge-advanced">Production Patterns</span>
+      </div>
+
+      <div id="k8s-hpa">
+        <div class="subsection"><span class="subsection-title">Autoscaling — HPA + KEDA + VPA</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">YAML</span>
+            <span class="code-file">k8s/hpa-advanced.yaml — Custom metrics autoscaling</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt"># Scale on custom Prometheus metric: requests per pod</span>
+<span class="kw">apiVersion</span>: autoscaling/v2
+<span class="kw">kind</span>: HorizontalPodAutoscaler
+<span class="kw">metadata</span>:
+  <span class="kw">name</span>: feed-api-hpa
+<span class="kw">spec</span>:
+  <span class="kw">scaleTargetRef</span>:
+    <span class="kw">apiVersion</span>: apps/v1
+    <span class="kw">kind</span>: Deployment
+    <span class="kw">name</span>: feed-api
+  <span class="kw">minReplicas</span>: <span class="num">10</span>
+  <span class="kw">maxReplicas</span>: <span class="num">200</span>
+  <span class="kw">metrics</span>:
+    - <span class="kw">type</span>: Pods
+      <span class="kw">pods</span>:
+        <span class="kw">metric</span>:
+          <span class="kw">name</span>: http_requests_per_second
+        <span class="kw">target</span>:
+          <span class="kw">type</span>: AverageValue
+          <span class="kw">averageValue</span>: <span class="str">"1000"</span>  <span class="cmt"># scale out when >1k RPS/pod</span>
+    - <span class="kw">type</span>: Resource
+      <span class="kw">resource</span>:
+        <span class="kw">name</span>: cpu
+        <span class="kw">target</span>:
+          <span class="kw">type</span>: Utilization
+          <span class="kw">averageUtilization</span>: <span class="num">70</span>
+  <span class="kw">behavior</span>:
+    <span class="kw">scaleUp</span>:
+      <span class="kw">stabilizationWindowSeconds</span>: <span class="num">30</span>   <span class="cmt"># react fast</span>
+      <span class="kw">policies</span>:
+        - <span class="kw">type</span>: Pods
+          <span class="kw">value</span>: <span class="num">20</span>                         <span class="cmt"># add max 20 pods per step</span>
+          <span class="kw">periodSeconds</span>: <span class="num">60</span>
+    <span class="kw">scaleDown</span>:
+      <span class="kw">stabilizationWindowSeconds</span>: <span class="num">300</span>  <span class="cmt"># conservative scale-down</span>
+      <span class="kw">policies</span>:
+        - <span class="kw">type</span>: Percent
+          <span class="kw">value</span>: <span class="num">10</span>                        <span class="cmt"># remove max 10% per step</span>
+          <span class="kw">periodSeconds</span>: <span class="num">60</span>
+---
+<span class="cmt"># VPA for right-sizing (use in "Off" mode for recommendations only in prod)</span>
+<span class="kw">apiVersion</span>: autoscaling.k8s.io/v1
+<span class="kw">kind</span>: VerticalPodAutoscaler
+<span class="kw">metadata</span>:
+  <span class="kw">name</span>: feed-api-vpa
+<span class="kw">spec</span>:
+  <span class="kw">targetRef</span>:
+    <span class="kw">apiVersion</span>: apps/v1
+    <span class="kw">kind</span>: Deployment
+    <span class="kw">name</span>: feed-api
+  <span class="kw">updatePolicy</span>:
+    <span class="kw">updateMode</span>: <span class="str">"Off"</span>  <span class="cmt"># Recommend only — apply manually</span></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">YAML</span>
+            <span class="code-file">k8s/pod-disruption.yaml — Zero-downtime deployments</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt"># Guarantee minimum availability during rolling updates</span>
+<span class="kw">apiVersion</span>: policy/v1
+<span class="kw">kind</span>: PodDisruptionBudget
+<span class="kw">metadata</span>:
+  <span class="kw">name</span>: feed-api-pdb
+<span class="kw">spec</span>:
+  <span class="kw">minAvailable</span>: <span class="str">"80%"</span>  <span class="cmt"># 80% pods always up</span>
+  <span class="kw">selector</span>:
+    <span class="kw">matchLabels</span>:
+      <span class="kw">app</span>: feed-api
+---
+<span class="cmt"># Topology spread — ensure pods are spread across AZs</span>
+<span class="kw">spec</span>:
+  <span class="kw">topologySpreadConstraints</span>:
+    - <span class="kw">maxSkew</span>: <span class="num">1</span>
+      <span class="kw">topologyKey</span>: topology.kubernetes.io/zone
+      <span class="kw">whenUnsatisfiable</span>: DoNotSchedule
+      <span class="kw">labelSelector</span>:
+        <span class="kw">matchLabels</span>:
+          <span class="kw">app</span>: feed-api</pre>
+        </div>
+      </div>
+
+      <div id="k8s-admission">
+        <div class="subsection"><span class="subsection-title">Admission Controller — Enforcing Company Standards</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">admission/webhook.py — Validating webhook (FastAPI)</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, Request
+<span class="kw">import</span> base64, json
+
+app = <span class="cls">FastAPI</span>()
+
+<span class="kw">def</span> <span class="fn">admission_response</span>(uid, allowed, message=<span class="kw">None</span>, patch=<span class="kw">None</span>):
+    resp = {<span class="str">"apiVersion"</span>: <span class="str">"admission.k8s.io/v1"</span>, <span class="str">"kind"</span>: <span class="str">"AdmissionReview"</span>,
+            <span class="str">"response"</span>: {<span class="str">"uid"</span>: uid, <span class="str">"allowed"</span>: allowed}}
+    <span class="kw">if</span> message:
+        resp[<span class="str">"response"</span>][<span class="str">"status"</span>] = {<span class="str">"message"</span>: message}
+    <span class="kw">if</span> patch:
+        resp[<span class="str">"response"</span>][<span class="str">"patch"</span>] = base64.b64encode(
+            json.<span class="fn">dumps</span>(patch).<span class="fn">encode</span>()).decode()
+        resp[<span class="str">"response"</span>][<span class="str">"patchType"</span>] = <span class="str">"JSONPatch"</span>
+    <span class="kw">return</span> resp
+
+<span class="dec">@app.post</span>(<span class="str">"/validate"</span>)
+<span class="kw">async def</span> <span class="fn">validate_pod</span>(req: <span class="cls">Request</span>):
+    body = <span class="kw">await</span> req.<span class="fn">json</span>()
+    uid = body[<span class="str">"request"</span>][<span class="str">"uid"</span>]
+    obj = body[<span class="str">"request"</span>][<span class="str">"object"</span>]
+    spec = obj.<span class="fn">get</span>(<span class="str">"spec"</span>, {})
+
+    <span class="kw">for</span> ctr <span class="kw">in</span> spec.<span class="fn">get</span>(<span class="str">"containers"</span>, []):
+        resources = ctr.<span class="fn">get</span>(<span class="str">"resources"</span>, {})
+
+        <span class="cmt"># Enforce: every container must have resource limits</span>
+        <span class="kw">if not</span> resources.<span class="fn">get</span>(<span class="str">"limits"</span>):
+            <span class="kw">return</span> <span class="fn">admission_response</span>(
+                uid, <span class="kw">False</span>,
+                <span class="str">f"Container '{ctr['name']}' missing resource limits. "</span>
+                <span class="str">"All containers must declare cpu/memory limits."</span>
+            )
+
+        <span class="cmt"># Enforce: no latest tag in production</span>
+        <span class="kw">if</span> ctr[<span class="str">"image"</span>].<span class="fn">endswith</span>(<span class="str">":latest"</span>):
+            <span class="kw">return</span> <span class="fn">admission_response</span>(
+                uid, <span class="kw">False</span>,
+                <span class="str">f"Image ':latest' tag forbidden in production. "</span>
+                <span class="str">"Pin to a specific digest."</span>
+            )
+
+    <span class="kw">return</span> <span class="fn">admission_response</span>(uid, <span class="kw">True</span>)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CHAOS ===================== -->
+    <section class="topic visible" data-topic="chaos" id="chaos">
+      <div class="topic-header">
+        <span class="topic-num">05</span>
+        <span class="topic-title">Chaos Engineering</span>
+        <span class="topic-badge badge-advanced">Netflix / Meta Practice</span>
+      </div>
+
+      <div class="callout callout-orange">
+        <span class="callout-icon">🔥</span>
+        <div><strong>Principles (Netflix Chaos Monkey origin):</strong> Build confidence in your system's ability to withstand turbulent conditions. Run experiments in production with a steady state hypothesis. Netflix runs thousands of chaos experiments per day. Meta uses a similar internal system called <strong>ChaosLab</strong>.</div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Python</span>
+          <span class="code-file">chaos/experiments.py — Chaos experiment framework</span>
+          <button class="copy-code" onclick="copyBlock(this)">copy</button>
+        </div>
+<pre><span class="kw">import</span> subprocess, random, time, contextlib
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">from</span> typing <span class="kw">import</span> Callable, Optional
+
+<span class="dec">@dataclass</span>
+<span class="kw">class</span> <span class="cls">ChaosExperiment</span>:
+    name: <span class="cls">str</span>
+    hypothesis: <span class="cls">str</span>         <span class="cmt"># What we expect to remain stable</span>
+    blast_radius: <span class="cls">str</span>       <span class="cmt"># Scope: 'single-host', 'az', 'cluster'</span>
+    rollback: <span class="cls">Callable</span>      <span class="cmt"># Automatic safety rollback
+
+</span>
+<span class="cmt"># ── Experiment 1: Latency injection ────────────────────────────</span>
+<span class="dec">@contextlib.contextmanager</span>
+<span class="kw">def</span> <span class="fn">inject_latency</span>(interface: <span class="cls">str</span>, delay_ms: <span class="cls">int</span>, jitter_ms: <span class="cls">int</span>):
+    <span class="str">"""Add network delay using tc netem."""</span>
+    cmd_add = [
+        <span class="str">"tc"</span>, <span class="str">"qdisc"</span>, <span class="str">"add"</span>, <span class="str">"dev"</span>, interface, <span class="str">"root"</span>,
+        <span class="str">"netem"</span>, <span class="str">"delay"</span>, <span class="str">f"{delay_ms}ms"</span>, <span class="str">f"{jitter_ms}ms"</span>
+    ]
+    cmd_del = [<span class="str">"tc"</span>, <span class="str">"qdisc"</span>, <span class="str">"del"</span>, <span class="str">"dev"</span>, interface, <span class="str">"root"</span>]
+    <span class="kw">try</span>:
+        subprocess.<span class="fn">run</span>(cmd_add, check=<span class="kw">True</span>)
+        <span class="fn">print</span>(<span class="str">f"[CHAOS] Injecting {delay_ms}±{jitter_ms}ms on {interface}"</span>)
+        <span class="kw">yield</span>
+    <span class="kw">finally</span>:
+        subprocess.<span class="fn">run</span>(cmd_del, check=<span class="kw">False</span>)
+        <span class="fn">print</span>(<span class="str">f"[CHAOS] Restored {interface}"</span>)
+
+<span class="cmt"># ── Experiment 2: Packet loss ───────────────────────────────────</span>
+<span class="dec">@contextlib.contextmanager</span>
+<span class="kw">def</span> <span class="fn">inject_packet_loss</span>(interface: <span class="cls">str</span>, loss_pct: <span class="cls">float</span>):
+    cmd_add = [
+        <span class="str">"tc"</span>, <span class="str">"qdisc"</span>, <span class="str">"add"</span>, <span class="str">"dev"</span>, interface, <span class="str">"root"</span>,
+        <span class="str">"netem"</span>, <span class="str">"loss"</span>, <span class="str">f"{loss_pct}%"</span>
+    ]
+    <span class="kw">try</span>:
+        subprocess.<span class="fn">run</span>(cmd_add, check=<span class="kw">True</span>)
+        <span class="kw">yield</span>
+    <span class="kw">finally</span>:
+        subprocess.<span class="fn">run</span>(
+            [<span class="str">"tc"</span>, <span class="str">"qdisc"</span>, <span class="str">"del"</span>, <span class="str">"dev"</span>, interface, <span class="str">"root"</span>],
+            check=<span class="kw">False</span>
+        )
+
+<span class="cmt"># ── Experiment 3: Memory pressure ──────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">apply_memory_pressure</span>(mb: <span class="cls">int</span>, duration_s: <span class="cls">int</span>):
+    <span class="str">"""Consume N MB of memory for duration_s seconds."""</span>
+    blob = bytearray(<span class="num">1024</span> * <span class="num">1024</span> * mb)  <span class="cmt"># allocate</span>
+    time.<span class="fn">sleep</span>(duration_s)
+    <span class="kw">del</span> blob                               <span class="cmt"># release</span>
+
+<span class="cmt"># ── Running a chaos game day ────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">run_gameday</span>():
+    <span class="fn">print</span>(<span class="str">"=== GAME DAY: Dependency Latency ==="</span>)
+    <span class="fn">print</span>(<span class="str">"Hypothesis: p99 latency stays < 500ms under 200ms DB delay"</span>)
+
+    <span class="kw">with</span> <span class="fn">inject_latency</span>(<span class="str">"eth0"</span>, delay_ms=<span class="num">200</span>, jitter_ms=<span class="num">50</span>):
+        baseline_p99 = <span class="fn">measure_p99_latency</span>(duration_s=<span class="num">60</span>)
+        <span class="fn">print</span>(<span class="str">f"Observed p99: {baseline_p99}ms"</span>)
+        <span class="kw">if</span> baseline_p99 > <span class="num">500</span>:
+            <span class="fn">print</span>(<span class="str">"❌ HYPOTHESIS VIOLATED — circuit breaker not triggering"</span>)
+        <span class="kw">else</span>:
+            <span class="fn">print</span>(<span class="str">"✅ HYPOTHESIS CONFIRMED"</span>)</pre>
+      </div>
+    </section>
+
+    <!-- ===================== CAPACITY ===================== -->
+    <section class="topic visible" data-topic="capacity" id="capacity">
+      <div class="topic-header">
+        <span class="topic-num">06</span>
+        <span class="topic-title">Capacity Planning</span>
+        <span class="topic-badge badge-core">Core Discipline</span>
+      </div>
+
+      <div class="concept-grid">
+        <div class="concept-card card-yellow">
+          <div class="card-title">📈 Traffic Forecasting</div>
+          <div class="card-body">Project traffic growth using historical patterns + product launches. At Meta, capacity is planned in <strong>6-month cycles</strong> with N+2 redundancy (handle peak + 1 full DC failure + 20% headroom).</div>
+        </div>
+        <div class="concept-card card-blue">
+          <div class="card-title">💰 Cost Attribution</div>
+          <div class="card-body">Tag all compute/network/storage costs to teams and products. Forces honest conversations about efficiency. Meta uses internal Monarch/Scuba for cost dashboards per service.</div>
+        </div>
+        <div class="concept-card card-pink">
+          <div class="card-title">🔄 Quota Management</div>
+          <div class="card-body">Never let teams self-provision unlimited resources. Use ResourceQuota + LimitRange in k8s. Teams request quota; PE team approves based on forecasts.</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Python</span>
+          <span class="code-file">capacity/forecaster.py — Traffic forecast with seasonality</span>
+          <button class="copy-code" onclick="copyBlock(this)">copy</button>
+        </div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> prophet <span class="kw">import</span> Prophet
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="kw">def</span> <span class="fn">forecast_traffic</span>(
+    historical_df: pd.<span class="cls">DataFrame</span>,   <span class="cmt"># columns: ds (timestamp), y (QPS)</span>
+    weeks_ahead: <span class="cls">int</span> = <span class="num">13</span>,           <span class="cmt"># 13 weeks = 1 quarter</span>
+    safety_margin: <span class="cls">float</span> = <span class="num">1.3</span>      <span class="cmt"># 30% headroom</span>
+) -> pd.<span class="cls">DataFrame</span>:
+    model = <span class="cls">Prophet</span>(
+        seasonality_mode=<span class="str">'multiplicative'</span>,
+        weekly_seasonality=<span class="kw">True</span>,
+        daily_seasonality=<span class="kw">True</span>,
+        changepoint_prior_scale=<span class="num">0.05</span>,   <span class="cmt"># conservative trend changes</span>
+    )
+
+    <span class="cmt"># Add key events as holidays (product launches, Black Friday, etc)</span>
+    events = pd.<span class="cls">DataFrame</span>({
+        <span class="str">'holiday'</span>: [<span class="str">'new_feature_launch'</span>],
+        <span class="str">'ds'</span>: [<span class="str">'2025-03-15'</span>],
+        <span class="str">'lower_window'</span>: [<span class="num">0</span>],
+        <span class="str">'upper_window'</span>: [<span class="num">3</span>]
+    })
+    model = <span class="cls">Prophet</span>(holidays=events)
+    model.<span class="fn">fit</span>(historical_df)
+
+    future = model.<span class="fn">make_future_dataframe</span>(
+        periods=weeks_ahead * <span class="num">7</span>, freq=<span class="str">'D'</span>
+    )
+    forecast = model.<span class="fn">predict</span>(future)
+
+    <span class="cmt"># Apply safety margin to yhat_upper</span>
+    forecast[<span class="str">'capacity_needed'</span>] = forecast[<span class="str">'yhat_upper'</span>] * safety_margin
+
+    <span class="kw">return</span> forecast[[<span class="str">'ds'</span>, <span class="str">'yhat'</span>, <span class="str">'yhat_upper'</span>, <span class="str">'capacity_needed'</span>]]
+
+<span class="kw">def</span> <span class="fn">instances_needed</span>(peak_qps: <span class="cls">float</span>, qps_per_instance: <span class="cls">float</span> = <span class="num">500</span>) -> <span class="cls">int</span>:
+    <span class="str">"""Convert QPS forecast to instance count."""</span>
+    <span class="kw">return</span> <span class="fn">int</span>(np.<span class="fn">ceil</span>(peak_qps / qps_per_instance))</pre>
+      </div>
+    </section>
+
+    <!-- ===================== INCIDENT ===================== -->
+    <section class="topic visible" data-topic="incident" id="incident">
+      <div class="topic-header">
+        <span class="topic-num">07</span>
+        <span class="topic-title">Incident Response</span>
+        <span class="topic-badge badge-critical">Blameless Culture</span>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="step-body"><div class="step-title">Detect & Acknowledge (0–5 min)</div><div class="step-desc">Alert fires. On-call acknowledges within SLA (typically 5 min). Post to incident channel. Set severity (P0/P1/P2). Assign Incident Commander.</div></div></div>
+        <div class="step"><div class="step-body"><div class="step-title">Mitigate — Stop the Bleeding (5–30 min)</div><div class="step-desc">Prioritize restoring service over finding root cause. Rollback, reroute traffic, disable feature flag, scale up — whatever stops user impact fastest.</div></div></div>
+        <div class="step"><div class="step-body"><div class="step-title">Diagnose (Parallel to mitigation)</div><div class="step-desc">Check dashboards → narrow to service → narrow to host/pod → check recent deploys. Use distributed traces to pinpoint failing component.</div></div></div>
+        <div class="step"><div class="step-body"><div class="step-title">Resolve & Verify</div><div class="step-desc">Confirm metrics return to baseline. Error rate, latency, SLO burn rate all normal. Keep monitoring for 15 min before declaring resolved.</div></div></div>
+        <div class="step"><div class="step-body"><div class="step-title">Postmortem (within 48h)</div><div class="step-desc">Blameless. 5 Whys. Timeline. Action items with owners and due dates. Share broadly — learning documents prevent recurrence across teams.</div></div></div>
+      </div>
+
+      <div id="inc-runbook">
+        <div class="subsection"><span class="subsection-title">Automated Runbooks with Runbook Automation</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python</span>
+            <span class="code-file">runbooks/high_error_rate.py — Auto-diagnosis runbook</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="kw">import</span> subprocess, requests
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta
+
+<span class="kw">class</span> <span class="cls">HighErrorRateRunbook</span>:
+    <span class="str">"""
+    Auto-diagnosis for high error rate alerts.
+    Runs on PagerDuty webhook trigger.
+    Gathers evidence and posts to Slack incident channel.
+    """</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, service: <span class="cls">str</span>, incident_id: <span class="cls">str</span>):
+        self.service = service
+        self.incident_id = incident_id
+        self.findings = []
+
+    <span class="kw">def</span> <span class="fn">run</span>(self) -> <span class="cls">dict</span>:
+        self.<span class="fn">_check_recent_deploys</span>()
+        self.<span class="fn">_check_upstream_dependencies</span>()
+        self.<span class="fn">_check_infrastructure</span>()
+        self.<span class="fn">_check_error_sample</span>()
+        report = self.<span class="fn">_compile_report</span>()
+        self.<span class="fn">_post_to_slack</span>(report)
+        <span class="kw">return</span> report
+
+    <span class="kw">def</span> <span class="fn">_check_recent_deploys</span>(self):
+        <span class="cmt"># Query deploy system for recent changes</span>
+        deploys = <span class="fn">get_recent_deploys</span>(self.service, minutes=<span class="num">60</span>)
+        <span class="kw">if</span> deploys:
+            self.findings.<span class="fn">append</span>({
+                <span class="str">'type'</span>: <span class="str">'deploy'</span>,
+                <span class="str">'severity'</span>: <span class="str">'high'</span>,
+                <span class="str">'detail'</span>: <span class="str">f"Recent deploy: {deploys[-1]['sha'][:8]} by {deploys[-1]['author']} at {deploys[-1]['time']}"</span>,
+                <span class="str">'action'</span>: <span class="str">"Consider rollback: kubectl rollout undo deploy/{self.service}"</span>
+            })
+
+    <span class="kw">def</span> <span class="fn">_check_upstream_dependencies</span>(self):
+        deps = <span class="fn">get_service_dependencies</span>(self.service)
+        <span class="kw">for</span> dep <span class="kw">in</span> deps:
+            error_rate = <span class="fn">query_prometheus</span>(
+                <span class="str">f'error_rate("{dep}")[5m]'</span>
+            )
+            <span class="kw">if</span> error_rate > <span class="num">0.01</span>:
+                self.findings.<span class="fn">append</span>({
+                    <span class="str">'type'</span>: <span class="str">'dependency'</span>,
+                    <span class="str">'severity'</span>: <span class="str">'high'</span>,
+                    <span class="str">'detail'</span>: <span class="str">f"Dependency '{dep}' error rate: {error_rate:.1%}"</span>,
+                    <span class="str">'action'</span>: <span class="str">f"Check {dep} dashboards. Consider activating fallback."</span>
+                })
+
+    <span class="kw">def</span> <span class="fn">_compile_report</span>(self) -> <span class="cls">dict</span>:
+        <span class="kw">return</span> {
+            <span class="str">'incident_id'</span>: self.incident_id,
+            <span class="str">'service'</span>: self.service,
+            <span class="str">'findings'</span>: self.findings,
+            <span class="str">'top_action'</span>: self.findings[<span class="num">0</span>][<span class="str">'action'</span>] <span class="kw">if</span> self.findings <span class="kw">else</span> <span class="str">"Manual investigation needed"</span>,
+            <span class="str">'timestamp'</span>: datetime.<span class="fn">utcnow</span>().<span class="fn">isoformat</span>()
+        }</pre>
+        </div>
+      </div>
+
+      <div id="inc-postmortem">
+        <div class="subsection"><span class="subsection-title">Postmortem Template (Google SRE format)</span><div class="subsection-line"></div></div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Markdown</span>
+            <span class="code-file">docs/postmortem-template.md</span>
+            <button class="copy-code" onclick="copyBlock(this)">copy</button>
+          </div>
+<pre><span class="cmt"># Postmortem: [Service] [Brief Description]</span>
+
+<span class="kw">**Date:**</span> YYYY-MM-DD
+<span class="kw">**Severity:**</span> P0 / P1 / P2
+<span class="kw">**Duration:**</span> HH:MM
+<span class="kw">**Impact:**</span> X% of users affected, $Y revenue impacted
+
+<span class="cmt">## Summary</span>
+One paragraph. What happened, why, how it was fixed.
+
+<span class="cmt">## Timeline (UTC)</span>
+<span class="str">| Time  | Event                                    | Who       |</span>
+<span class="str">|-------|------------------------------------------|-----------|</span>
+<span class="str">| 10:02 | Alert fired: error rate > 5%             | PagerDuty |</span>
+<span class="str">| 10:07 | On-call acknowledged                     | @alice     |</span>
+<span class="str">| 10:15 | Root cause identified: deploy d8f2c       | @alice     |</span>
+<span class="str">| 10:22 | Rollback initiated                        | @alice     |</span>
+<span class="str">| 10:28 | Error rate returned to baseline           | -          |</span>
+
+<span class="cmt">## Root Cause</span>
+[Describe the technical root cause. Be precise. Use 5 Whys.]
+
+Why 1: Error rate spiked → Why 2: DB query timeout → ...
+
+<span class="cmt">## Contributing Factors</span>
+- Missing index on user_posts table
+- No DB connection pool timeout configured
+- Deploy ran during peak traffic without canary
+
+<span class="cmt">## Action Items</span>
+<span class="str">| Action                        | Owner   | Due Date   | Priority |</span>
+<span class="str">|-------------------------------|---------|------------|----------|</span>
+<span class="str">| Add index on user_posts.ts    | @bob    | 2025-02-01 | P1       |</span>
+<span class="str">| Configure connection timeouts | @carol  | 2025-02-07 | P1       |</span>
+<span class="str">| Require canary for all deploys| @alice  | 2025-02-14 | P2       |</span>
+
+<span class="cmt">## What Went Well</span>
+- Alerting fired within 2 minutes of degradation
+- Rollback executed quickly once root cause identified
+
+<span class="cmt">## Lessons Learned</span>
+...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AUTOMATION ===================== -->
+    <section class="topic visible" data-topic="automation" id="automation">
+      <div class="topic-header">
+        <span class="topic-num">08</span>
+        <span class="topic-title">Automation & Toil Elimination</span>
+        <span class="topic-badge badge-core">SRE Core Value</span>
+      </div>
+
+      <div class="callout callout-green">
+        <span class="callout-icon">🤖</span>
+        <div><strong>Google SRE rule:</strong> If a team spends more than 50% of their time on toil (manual, repetitive, automatable work), they are failing their mission. Every toil task should be automated within 1–2 quarters of first execution.</div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Python</span>
+          <span class="code-file">automation/canary_deployer.py — Automated canary deployment controller</span>
+          <button class="copy-code" onclick="copyBlock(this)">copy</button>
+        </div>
+<pre><span class="kw">import</span> time, logging
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">from</span> enum <span class="kw">import</span> Enum, auto
+
+logger = logging.<span class="fn">getLogger</span>(<span class="str">'canary'</span>)
+
+<span class="kw">class</span> <span class="cls">CanaryResult</span>(<span class="cls">Enum</span>):
+    PROGRESSING = auto()
+    SUCCESS     = auto()
+    ROLLBACK    = auto()
+
+<span class="dec">@dataclass</span>
+<span class="kw">class</span> <span class="cls">CanaryStage</span>:
+    traffic_pct: <span class="cls">int</span>
+    soak_minutes: <span class="cls">int</span>
+    error_rate_threshold: <span class="cls">float</span> = <span class="num">0.01</span>  <span class="cmt"># 1%</span>
+    latency_p99_threshold_ms: <span class="cls">int</span> = <span class="num">500</span>
+
+<span class="kw">class</span> <span class="cls">CanaryDeployer</span>:
+    <span class="str">"""
+    Progressive traffic shifting with automatic health checks.
+    Pattern used at Meta, Google, Amazon for safe deployments.
+    """</span>
+    <span class="var">STAGES</span> = [
+        <span class="cls">CanaryStage</span>(<span class="num">1</span>,  <span class="num">5</span>),    <span class="cmt"># 1% for 5 min</span>
+        <span class="cls">CanaryStage</span>(<span class="num">10</span>, <span class="num">10</span>),   <span class="cmt"># 10% for 10 min</span>
+        <span class="cls">CanaryStage</span>(<span class="num">25</span>, <span class="num">15</span>),   <span class="cmt"># 25% for 15 min</span>
+        <span class="cls">CanaryStage</span>(<span class="num">50</span>, <span class="num">20</span>),   <span class="cmt"># 50% for 20 min</span>
+        <span class="cls">CanaryStage</span>(<span class="num">100</span>, <span class="num">30</span>),  <span class="cmt"># 100% for 30 min final soak</span>
+    ]
+
+    <span class="kw">def</span> <span class="fn">deploy</span>(self, service: <span class="cls">str</span>, new_version: <span class="cls">str</span>) -> <span class="cls">CanaryResult</span>:
+        logger.<span class="fn">info</span>(<span class="str">f"Starting canary: {service} → {new_version}"</span>)
+
+        <span class="kw">for</span> stage <span class="kw">in</span> self.<span class="var">STAGES</span>:
+            logger.<span class="fn">info</span>(<span class="str">f"Stage: {stage.traffic_pct}% traffic, {stage.soak_minutes}min soak"</span>)
+            self.<span class="fn">_shift_traffic</span>(service, stage.traffic_pct)
+            time.<span class="fn">sleep</span>(stage.soak_minutes * <span class="num">60</span>)
+
+            health = self.<span class="fn">_check_health</span>(service, stage)
+            <span class="kw">if not</span> health[<span class="str">'healthy'</span>]:
+                logger.<span class="fn">error</span>(<span class="str">f"Health check failed at {stage.traffic_pct}%: {health['reason']}"</span>)
+                self.<span class="fn">_rollback</span>(service)
+                <span class="kw">return</span> <span class="cls">CanaryResult</span>.ROLLBACK
+
+        logger.<span class="fn">info</span>(<span class="str">f"Canary complete — {service} fully promoted to {new_version}"</span>)
+        <span class="kw">return</span> <span class="cls">CanaryResult</span>.SUCCESS
+
+    <span class="kw">def</span> <span class="fn">_check_health</span>(self, service: <span class="cls">str</span>, stage: <span class="cls">CanaryStage</span>) -> <span class="cls">dict</span>:
+        error_rate = <span class="fn">query_prometheus</span>(<span class="str">f'error_rate("{service}")[5m]'</span>)
+        p99 = <span class="fn">query_prometheus</span>(<span class="str">f'histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{{service="{service}"}}[5m]))'</span>) * <span class="num">1000</span>
+
+        <span class="kw">if</span> error_rate > stage.error_rate_threshold:
+            <span class="kw">return</span> {<span class="str">'healthy'</span>: <span class="kw">False</span>, <span class="str">'reason'</span>: <span class="str">f"Error rate {error_rate:.2%} > threshold {stage.error_rate_threshold:.2%}"</span>}
+        <span class="kw">if</span> p99 > stage.latency_p99_threshold_ms:
+            <span class="kw">return</span> {<span class="str">'healthy'</span>: <span class="kw">False</span>, <span class="str">'reason'</span>: <span class="str">f"p99 latency {p99:.0f}ms > {stage.latency_p99_threshold_ms}ms"</span>}
+        <span class="kw">return</span> {<span class="str">'healthy'</span>: <span class="kw">True</span>}</pre>
+      </div>
+
+      <div class="subsection"><span class="subsection-title">Feature Flags — Safe Rollout & Instant Rollback</span><div class="subsection-line"></div></div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Python</span>
+          <span class="code-file">flags/feature_flags.py — Percentage-based flag system</span>
+          <button class="copy-code" onclick="copyBlock(this)">copy</button>
+        </div>
+<pre><span class="kw">import</span> hashlib, json, redis
+<span class="kw">from</span> typing <span class="kw">import</span> Any, Optional
+
+<span class="kw">class</span> <span class="cls">FeatureFlags</span>:
+    <span class="str">"""
+    Redis-backed feature flags.
+    Meta uses GateKeeper internally — same concepts:
+    - Percentage rollout
+    - User/group targeting
+    - Instant kill switch
+    """</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, redis_client: redis.<span class="cls">Redis</span>):
+        self.redis = redis_client
+
+    <span class="kw">def</span> <span class="fn">is_enabled</span>(
+        self,
+        flag: <span class="cls">str</span>,
+        user_id: <span class="cls">int</span>,
+        default: <span class="cls">bool</span> = <span class="kw">False</span>
+    ) -> <span class="cls">bool</span>:
+        config = self.<span class="fn">_get_config</span>(flag)
+        <span class="kw">if not</span> config:
+            <span class="kw">return</span> default
+
+        <span class="cmt"># Whitelist: specific users always get the flag</span>
+        <span class="kw">if</span> user_id <span class="kw">in</span> config.<span class="fn">get</span>(<span class="str">'whitelist'</span>, []):
+            <span class="kw">return</span> <span class="kw">True</span>
+
+        <span class="cmt"># Percentage rollout: deterministic hash bucketing</span>
+        pct = config.<span class="fn">get</span>(<span class="str">'percentage'</span>, <span class="num">0</span>)
+        bucket = self.<span class="fn">_bucket</span>(flag, user_id)
+        <span class="kw">return</span> bucket < pct
+
+    <span class="kw">def</span> <span class="fn">_bucket</span>(self, flag: <span class="cls">str</span>, user_id: <span class="cls">int</span>) -> <span class="cls">int</span>:
+        <span class="cmt"># Consistent: same user always in same bucket for same flag</span>
+        key = <span class="str">f"{flag}:{user_id}"</span>.<span class="fn">encode</span>()
+        digest = hashlib.<span class="fn">md5</span>(key).<span class="fn">hexdigest</span>()
+        <span class="kw">return</span> <span class="cls">int</span>(digest[:<span class="num">4</span>], <span class="num">16</span>) % <span class="num">100</span>
+
+    <span class="kw">def</span> <span class="fn">_get_config</span>(self, flag: <span class="cls">str</span>) -> <span class="cls">Optional</span>[<span class="cls">dict</span>]:
+        data = self.redis.<span class="fn">get</span>(<span class="str">f"ff:{flag}"</span>)
+        <span class="kw">return</span> json.<span class="fn">loads</span>(data) <span class="kw">if</span> data <span class="kw">else</span> <span class="kw">None</span>
+
+    <span class="kw">def</span> <span class="fn">set_flag</span>(self, flag: <span class="cls">str</span>, pct: <span class="cls">int</span>, whitelist: <span class="cls">list</span> = []):
+        self.redis.<span class="fn">set</span>(
+            <span class="str">f"ff:{flag}"</span>,
+            json.<span class="fn">dumps</span>({<span class="str">'percentage'</span>: pct, <span class="str">'whitelist'</span>: whitelist})
+        )
+
+<span class="cmt"># Usage</span>
+flags = <span class="cls">FeatureFlags</span>(redis_client)
+<span class="kw">if</span> flags.<span class="fn">is_enabled</span>(<span class="str">'new_ranking_v2'</span>, user_id=<span class="num">12345</span>):
+    result = <span class="fn">rank_v2</span>(posts)
+<span class="kw">else</span>:
+    result = <span class="fn">rank_v1</span>(posts)</pre>
+      </div>
+    </section>
+
+    <!-- ===================== NETWORKING ===================== -->
+    <section class="topic visible" data-topic="networking" id="networking">
+      <div class="topic-header">
+        <span class="topic-num">09</span>
+        <span class="topic-title">Advanced Networking</span>
+        <span class="topic-badge badge-advanced">Data Center Scale</span>
+      </div>
+
+      <div class="concept-grid">
+        <div class="concept-card card-cyan">
+          <div class="card-title">🏗️ BGP + ECMP Load Balancing</div>
+          <div class="card-body">Meta uses <strong>Equal-Cost Multi-Path (ECMP)</strong> routing at L3 for horizontal scaling of services. Anycast IPs with BGP allow a single VIP to be served from thousands of servers simultaneously.</div>
+        </div>
+        <div class="concept-card card-orange">
+          <div class="card-title">⚡ eBPF Network Processing</div>
+          <div class="card-body">Meta's Katran (open source) and Cilium use <strong>eBPF</strong> to process packets in the kernel without context switching. Achieves 10M+ pps per server vs ~1M with traditional iptables.</div>
+        </div>
+        <div class="concept-card card-green">
+          <div class="card-title">🔗 Service Mesh (Envoy)</div>
+          <div class="card-body">Meta built their own service mesh on top of Envoy proxy. Key features: mutual TLS, traffic shaping, retries, timeouts, circuit breaking — all without application code changes.</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Python</span>
+          <span class="code-file">networking/ebpf_monitor.py — eBPF-based per-connection latency</span>
+          <button class="copy-code" onclick="copyBlock(this)">copy</button>
+        </div>
+<pre><span class="kw">from</span> bcc <span class="kw">import</span> BPF
+<span class="kw">import</span> ctypes, socket, time
+
+<span class="cmt"># eBPF program: measure TCP RTT per connection</span>
+<span class="var">BPF_PROGRAM</span> = <span class="str">r"""
+#include <linux/ptrace.h>
+#include <net/sock.h>
+#include <bcc/proto.h>
+
+struct rtt_event_t {
+    u32 saddr;
+    u32 daddr;
+    u16 sport;
+    u16 dport;
+    u32 srtt_us;    // smoothed RTT in microseconds
+};
+
+BPF_PERF_OUTPUT(rtt_events);
+
+int trace_tcp_rcv(struct pt_regs *ctx, struct sock *sk) {
+    if (sk->sk_protocol != IPPROTO_TCP) return 0;
+
+    struct tcp_sock *tp = tcp_sk(sk);
+    struct rtt_event_t event = {};
+    event.saddr   = sk->sk_rcv_saddr;
+    event.daddr   = sk->sk_daddr;
+    event.sport   = sk->sk_num;
+    event.dport   = sk->sk_dport;
+    event.srtt_us = tp->srtt_us >> 3;  // smoothed RTT
+    rtt_events.perf_submit(ctx, &event, sizeof(event));
+    return 0;
+}
+"""</span>
+
+<span class="kw">def</span> <span class="fn">monitor_rtt</span>():
+    b = <span class="cls">BPF</span>(text=<span class="var">BPF_PROGRAM</span>)
+    b.<span class="fn">attach_kprobe</span>(event=<span class="str">"tcp_rcv_established"</span>, fn_name=<span class="str">"trace_tcp_rcv"</span>)
+
+    <span class="kw">class</span> <span class="cls">RttEvent</span>(ctypes.<span class="cls">Structure</span>):
+        _fields_ = [
+            (<span class="str">"saddr"</span>, ctypes.c_uint32),
+            (<span class="str">"daddr"</span>, ctypes.c_uint32),
+            (<span class="str">"sport"</span>, ctypes.c_uint16),
+            (<span class="str">"dport"</span>, ctypes.c_uint16),
+            (<span class="str">"srtt_us"</span>, ctypes.c_uint32),
+        ]
+
+    <span class="kw">def</span> <span class="fn">print_event</span>(cpu, data, size):
+        e = ctypes.<span class="fn">cast</span>(data, ctypes.<span class="cls">POINTER</span>(<span class="cls">RttEvent</span>)).contents
+        src = socket.<span class="fn">inet_ntoa</span>(ctypes.<span class="fn">c_uint32</span>(e.saddr))
+        <span class="fn">print</span>(<span class="str">f"{src}:{e.sport} RTT={e.srtt_us}µs"</span>)
+
+    b[<span class="str">"rtt_events"</span>].<span class="fn">open_perf_buffer</span>(print_event)
+    <span class="fn">print</span>(<span class="str">"Tracing TCP RTT... Ctrl+C to stop"</span>)
+    <span class="kw">while True</span>:
+        b.<span class="fn">perf_buffer_poll</span>()
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">monitor_rtt</span>()</pre>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<footer>
+  <span>Production Systems Engineering — Deep Reference</span>
+  <span>Concepts from Meta PE, Google SRE, Amazon COE practices</span>
+</footer>
+
+<script>
+// ── Search ────────────────────────────────────────────────────────────
+const field = document.getElementById('searchField');
+const results = document.getElementById('searchResults');
+
+field.addEventListener('input', () => {
+  const q = field.value.trim().toLowerCase();
+  if (!q) { results.textContent = ''; return; }
+
+  let count = 0;
+  document.querySelectorAll('.code-block, .concept-card, .callout, .step, .compare-table').forEach(el => {
+    if (el.textContent.toLowerCase().includes(q)) count++;
+  });
+  results.textContent = `${count} blocks matched`;
+});
+
+// ── Nav tab filtering ─────────────────────────────────────────────────
+document.getElementById('navStrip').addEventListener('click', e => {
+  const btn = e.target.closest('.nav-item');
+  if (!btn) return;
+  const topic = btn.dataset.topic;
+
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.querySelectorAll('.topic').forEach(sec => {
+    if (topic === 'all' || sec.dataset.topic === topic) {
+      sec.classList.add('visible');
+    } else {
+      sec.classList.remove('visible');
+    }
+  });
+});
+
+// ── Copy code blocks ──────────────────────────────────────────────────
+function copyBlock(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+// ── Sidebar active link ───────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.sidebar-link').forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('[id]').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
